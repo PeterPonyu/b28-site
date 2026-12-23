@@ -3,15 +3,17 @@ name: b28-site Pages landing policy
 on:
   pull_request:
     paths:
-      - "pages-gateway-tests/**"
       - "docs/**"
+      - "scripts/**"
+      - "pages-gateway-tests/**"
       - ".github/workflows/laps-gateway-tests.yml"
       - ".github/workflows/pages.yml"
   push:
     branches: [main]
     paths:
-      - "pages-gateway-tests/**"
       - "docs/**"
+      - "scripts/**"
+      - "pages-gateway-tests/**"
       - ".github/workflows/laps-gateway-tests.yml"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
@@ -32,6 +34,9 @@ jobs:
       github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      # A push or pull request tests the files; after a deployment, or by hand, the published site is tested.
+      SITE_URL: ${{ (github.event_name == 'workflow_run' || github.event_name == 'workflow_dispatch') && 'https://peterponyu.github.io/b28-site/' || '' }}
     defaults:
       run:
         working-directory: pages-gateway-tests
@@ -52,14 +57,14 @@ jobs:
       - name: Install Playwright Chromium
         run: npx playwright install chromium --with-deps
 
-      - name: Run b28-site landing policy suite
+      - name: Test the page
         run: npm test
 
       - name: Upload Playwright report
-        if: always()
+        if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: b28-pages-landing-playwright-report
+          name: b28-pages-landing-gate-report
           path: |
             pages-gateway-tests/playwright-report/
             pages-gateway-tests/test-results/
