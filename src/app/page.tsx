@@ -18,10 +18,10 @@ export default function B28HomePage() {
             <a href={SITE.repo}>github.com/PeterPonyu/b28-site</a>
           </li>
           <li>
-            Scientific code: <a href={BADGES.code.href}>PeterPonyu/b28-proteomics-transfer</a>
+            Scientific code: <a href={BADGES.code.href}>10.5281/zenodo.23101188</a>
           </li>
           <li>
-            Author-review archive: <a href={BADGES.archive.href}>10.5281/zenodo.23101188</a>
+            Archive: <a href={BADGES.archive.href}>10.5281/zenodo.23101188</a>
           </li>
         </ul>
         <p>Build notes are in the repository README.</p>
