@@ -113,7 +113,7 @@ test.describe('b28-site Pages landing', () => {
 
   test('The archive link opens the current version', async ({ page }) => {
     await page.goto(B28_PAGES_URL, { waitUntil: 'networkidle' });
-    await expect(page.locator('a[href="https://doi.org/10.5281/zenodo.23101188"]').first()).toHaveText('Archive');
+    await expect(page.locator('a[href="https://doi.org/10.5281/zenodo.23101188"]', { hasText: 'Archive' }).first()).toBeVisible();
     await expect(page.locator('a[href*="zenodo.21870024"]')).toHaveCount(0);
   });
 
