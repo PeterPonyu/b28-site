@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tumour or normal: calibration in a left-out cohort</title>
-<meta name="description" content="A proteomic tumour-versus-normal classifier, tested on the one of six cohorts it has not seen: are its probabilities still right? Page of an unpublished study.">
+<title>Cross-cohort calibration of proteomic tumour classifiers</title>
+<meta name="description" content="A study of the calibration of proteomic tumour-versus-normal classifiers across six cohorts, with an interactive reliability diagram.">
 <link rel="canonical" href="https://peterponyu.github.io/b28-site/">
 <meta property="og:type" content="website"><meta property="og:url" content="https://peterponyu.github.io/b28-site/">
-<meta property="og:title" content="Does the stated probability still hold in a cohort the classifier has never seen?">
-<meta property="og:description" content="Proteomic tumour-versus-normal transfer, one of six cohorts left out at a time. With a reliability diagram you can move.">
-<meta property="og:image" content="https://peterponyu.github.io/b28-site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Six cohorts, one taken out, and a reliability diagram on graph paper">
+<meta property="og:title" content="Cross-cohort calibration of proteomic tumour classifiers">
+<meta property="og:description" content="Leave-one-cohort-out evaluation across six cohorts, with an interactive reliability diagram.">
+<meta property="og:image" content="https://peterponyu.github.io/b28-site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Six cohorts, one of them left out, and a reliability diagram">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0a1512" media="(prefers-color-scheme: dark)">
 <script src="theme.js"></script>
@@ -22,81 +22,79 @@
 <div class="wrap">
 <header class="top">
   <a class="home" href="https://peterponyu.github.io/">Zeyu Fu</a>
-  <nav aria-label="Sections"><a href="#drawing">Leave one out</a><a href="#calibrated">Calibrated</a><a href="#study">The study</a><a href="#cite">Code and citation</a></nav>
+  <nav aria-label="Sections"><a href="#drawing">Reliability diagram</a><a href="#calibrated">Calibration</a><a href="#study">Study design</a><a href="#cite">Code and citation</a></nav>
   <button class="mode" data-theme-toggle aria-label="Light or dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="12" r="5.5" fill="currentColor"/><circle cx="18" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
 </header>
 <main id="main" class="sheet">
   <div class="head">
     <div class="title">
-      <h1>Does the stated probability still hold in a cohort the classifier has never seen?</h1>
-      <p>From its proteome, a classifier gives a tissue sample a probability of being tumour. This study leaves out one of six cohorts at a time, trains on the other five, and looks at whether the probabilities are still right in the sixth.</p>
+      <h1>Cross-cohort calibration of proteomic tumour classifiers</h1>
+      <p>A classifier predicts from the proteome whether a tissue sample is tumour or normal. The study leaves out one of six cohorts at a time and evaluates the calibration of the predicted probabilities in that cohort.</p>
     </div>
     <dl class="fields">
-      <div><dt>Status</dt><dd>Not published, no article DOI</dd></div>
-      <div><dt>Archive and code</dt><dd><a href="https://doi.org/10.5281/zenodo.23101188">10.5281/zenodo.23101188</a></dd></div>
+      <div><dt>Code and results</dt><dd><a href="https://doi.org/10.5281/zenodo.23101188">10.5281/zenodo.23101188</a></dd></div>
       <div><dt>Licence</dt><dd>CC BY 4.0</dd></div>
     </dl>
   </div>
 
   <section class="paper" id="drawing" aria-labelledby="out-h">
     <div class="left">
-      <h2 id="out-h">Take one cohort out</h2>
+      <h2 id="out-h">Left-out cohort</h2>
       <fieldset id="cohorts"><legend class="sr">The cohort that is left out</legend></fieldset>
       <svg id="bus" aria-hidden="true"></svg>
       <p class="key"><i class="dot"></i>tumour <i class="ring"></i>normal, joined as pairs</p>
     </div>
     <div class="right">
-      <h2 id="msg">Example: of 100 samples given the same probability, how many are tumours?</h2>
+      <h2 id="msg">Reliability diagram</h2>
       <div id="diagram"></div>
       <p class="sr" id="live" aria-live="polite"></p>
     </div>
   </section>
 
   <div class="controls">
-    <p class="formula"><span>logit(share) =</span> <span>a + b · logit(stated)</span></p>
-    <div><label for="p">Stated probability</label><output id="p-n" for="p"></output><input type="range" id="p" min="0.02" max="0.98" step="0.01" value="0.3"></div>
-    <div><label for="a">Level, a</label><output id="a-n" for="a"></output><input type="range" id="a" min="-3" max="3" step="0.05" value="1"></div>
-    <div><label for="b">Spread, b</label><output id="b-n" for="b"></output><input type="range" id="b" min="0.3" max="2" step="0.05" value="1"></div>
-    <button type="button" id="reset">Back to calibrated</button>
+    <p class="formula"><span>logit(share) =</span> <span>a + b · logit(predicted)</span></p>
+    <div><label for="p">Predicted probability</label><output id="p-n" for="p"></output><input type="range" id="p" min="0.02" max="0.98" step="0.01" value="0.3"></div>
+    <div><label for="a">Intercept, a</label><output id="a-n" for="a"></output><input type="range" id="a" min="-3" max="3" step="0.05" value="1"></div>
+    <div><label for="b">Slope, b</label><output id="b-n" for="b"></output><input type="range" id="b" min="0.3" max="2" step="0.05" value="1"></div>
+    <button type="button" id="reset">Reset to calibrated</button>
   </div>
-  <p class="cap"><b>Drawing, not data.</b> The cohorts drawn here are invented and all alike, and the curve is the same whichever is taken out: it is computed from the formula and the settings above. Drag the point in the diagram, or use the sliders.</p>
-  <noscript><p class="cap">The drawing needs JavaScript. The text below does not.</p></noscript>
+  <p class="cap">Illustration with simulated cohorts. The curve follows from the formula and the settings above.</p>
+  <noscript><p class="cap">The illustration needs JavaScript.</p></noscript>
 
   <div class="cells">
     <section id="calibrated">
-      <h2>What calibrated means</h2>
-      <p>The probabilities can be taken at their word: of all samples that are given 80&nbsp;%, 80 in 100 are tumours. In the diagram such a classifier lies on the diagonal. The mean distance from the diagonal, weighted by the number of samples, is called the expected calibration error.</p>
+      <h2>Calibration</h2>
+      <p>A classifier is calibrated if 80 in 100 samples with a predicted probability of 80&nbsp;% are tumours. Its curve then lies on the diagonal. The expected calibration error is the mean distance from the diagonal, weighted by the number of samples.</p>
       <table>
         <thead class="sr"><tr><th scope="col">Setting</th><th scope="col">Meaning</th></tr></thead>
         <tbody>
-          <tr><th scope="row">Level, a</th><td>Below 0 the stated probabilities are too high throughout, above 0 too low. Statisticians call it the calibration intercept.</td></tr>
-          <tr><th scope="row">Spread, b</th><td>Below 1 they are too extreme, too close to 0&nbsp;% and 100&nbsp;%; above 1 too cautious. This is the calibration slope.</td></tr>
+          <tr><th scope="row">Intercept, a</th><td>Below 0, the predicted probabilities are too high; above 0, too low.</td></tr>
+          <tr><th scope="row">Slope, b</th><td>Below 1, the predictions are too extreme; above 1, too moderate.</td></tr>
         </tbody>
       </table>
-      <p>Neither changes the order of the samples. Whether a classifier ranks tumours above normals is a separate question.</p>
+      <p>Both leave the ranking of the samples unchanged.</p>
     </section>
     <section id="why">
-      <h2>Why a whole cohort is left out</h2>
-      <p>Samples from one cohort usually have more in common than being tumour or normal: the tissue, the patients, the instrument, the way they were handled. A new cohort may differ in each of these.</p>
-      <p>Taking a whole cohort out stands for that new cohort. Every sample tested comes from a group the classifier has not met, and because it is known to be tumour or normal, the stated probability can be checked. Each cohort takes its turn, so there are six tests.</p>
+      <h2>Leave-one-cohort-out evaluation</h2>
+      <p>Samples of one cohort share tissue, patients, instrument and handling. Leaving out a whole cohort tests the classifier on a new source of data.</p>
+      <p>Each cohort is left out once, which gives six evaluations.</p>
     </section>
     <section id="study">
-      <h2>What is studied</h2>
+      <h2>Study design</h2>
       <table>
         <tbody>
           <tr><th scope="row">Samples</th><td>Paired tumour and normal proteomes</td></tr>
-          <tr><th scope="row">Cohorts</th><td>Six, with the source label “umich”</td></tr>
-          <tr><th scope="row">Task</th><td>Tumour versus normal, carried over to a cohort not used in training; not a screen of single features</td></tr>
-          <tr><th scope="row">Test</th><td>Leave one cohort out; calibration in that cohort</td></tr>
+          <tr><th scope="row">Cohorts</th><td>Six (source label “umich”)</td></tr>
+          <tr><th scope="row">Task</th><td>Tumour versus normal in a cohort not used for training</td></tr>
+          <tr><th scope="row">Test</th><td>Calibration in the left-out cohort</td></tr>
         </tbody>
       </table>
-      <p>The results will be in the article.</p>
     </section>
     <section id="cite">
       <h2>Code and citation</h2>
-      <p>Code and results are archived on Zenodo under <a href="https://doi.org/10.5281/zenodo.23101188">doi.org/10.5281/zenodo.23101188</a>, licence CC BY 4.0. The source of this page is on <a href="https://github.com/PeterPonyu/b28-site">GitHub</a>.</p>
-      <h3>To cite it</h3>
-      <p>Fu Z. Code and results, version 2026.10.02. Zenodo; 2026. doi:10.5281/zenodo.23101188. The record gives the full title.</p>
+      <p>Zenodo: <a href="https://doi.org/10.5281/zenodo.23101188">doi.org/10.5281/zenodo.23101188</a> (CC BY 4.0)</p>
+      <h3>Citation</h3>
+      <p>Fu Z. Code and results, version 2026.10.02. Zenodo; 2026. doi:10.5281/zenodo.23101188.</p>
     </section>
   </div>
 </main>

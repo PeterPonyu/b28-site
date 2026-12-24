@@ -22,7 +22,7 @@ test('one cohort is tested, five train, and the curve does not depend on the cho
 });
 
 test('the button goes back to a calibrated classifier', async ({ page }) => {
-  await page.getByRole('button', { name: 'Back to calibrated' }).click();
+  await page.getByRole('button', { name: 'Reset to calibrated' }).click();
   await expect(page.locator('#msg')).toHaveText('Example: of 100 samples given 30 %, 30 are tumours');
   await expect(page.getByLabel('Level, a')).toHaveValue('0');
   await expect(page.getByLabel('Spread, b')).toHaveValue('1');

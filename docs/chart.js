@@ -1,4 +1,4 @@
-/* Six invented cohorts and a reliability diagram. The curve is logit(share) = a + b * logit(stated), nothing else. */
+/* Six simulated cohorts and a reliability diagram. The curve is logit(share) = a + b * logit(predicted). */
 (() => {
   const $ = (s) => document.querySelector(s), hold = $('#diagram'); if (!hold) return;
   const { min, max, round, floor, log, exp } = Math, clamp = (v, lo, hi) => max(lo, min(hi, v));
@@ -29,7 +29,7 @@
     s += span(6, (i) => `<text class="num" x="${L - 7}" y="${Y(i / 5) + 5}" text-anchor="end">${i * 20}</text><text class="num" x="${X(i / 5)}" y="${R + 20}" text-anchor="middle">${i * 20}</text>`);
     s += `<path d="M${L} ${R}L${X(1)} 0M${L} 0h${R}v${R}h${-R}z" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
     /* the word keeps away from the point and from the curve */
-    const at = p > .5 ? .28 : .72, k = (share(at) >= at ? 19 : -9) / 1.414; s += `<text class="ax on" text-anchor="middle" transform="translate(${X(at) + k} ${Y(at) + k}) rotate(-45)">calibrated</text><text class="ax on" x="${L + 9}" y="21">Share that are tumours, %</text><text class="ax" x="${L}" y="${R + 44}">Probability the classifier states, %</text>`;
+    const at = p > .5 ? .28 : .72, k = (share(at) >= at ? 19 : -9) / 1.414; s += `<text class="ax on" text-anchor="middle" transform="translate(${X(at) + k} ${Y(at) + k}) rotate(-45)">calibrated</text><text class="ax on" x="${L + 9}" y="21">Share that are tumours, %</text><text class="ax" x="${L}" y="${R + 44}">Predicted probability, %</text>`;
     const end = wide ? F : X(p);
     s += `<path d="M${X(p)} ${R}V${min(Y(q), Y(p))}M${X(p)} ${Y(p)}H${end}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="5 4" fill="none"/><path d="M${X(p)} ${Y(q)}H${end}" stroke="var(--test)" stroke-width="2.5"/><path d="${curve}" fill="none" stroke="var(--test)" stroke-width="4.5"/><circle cx="${X(p)}" cy="${Y(p)}" r="5" fill="var(--ink)"/>`;
     /* 100 samples with this probability. Wide: ten in a row, a row is 10 % of the axis beside it */
@@ -43,7 +43,7 @@
       s += (two ? words : [words.join(' ')]).map((t, i) => `<text class="ax" x="6" y="${H - 2 + i * 20}">${t}</text>`).join(''); H += two ? 28 : 8;
     }
     s += `<g class="handle"><circle cx="${X(p)}" cy="${Y(q)}" r="24" fill="transparent"/><circle cx="${X(p)}" cy="${Y(q)}" r="12" fill="var(--test)" stroke="var(--paper)" stroke-width="3.5"/><circle cx="${X(p)}" cy="${Y(q)}" r="14" fill="none" stroke="var(--ink)" stroke-width="1.5"/></g>`;
-    hold.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Reliability diagram. At a stated probability of ${m} percent the share of tumours is ${n} percent.">${s}</svg>`;
+    hold.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Reliability diagram. At a predicted probability of ${m} percent the share of tumours is ${n} percent.">${s}</svg>`;
     const say = `of 100 samples given ${m} %, ${n} are tumours`; $('#msg').textContent = `Example: ${say}`; clearTimeout(talk); if (!quiet) talk = setTimeout(() => { $('#live').textContent = `O${say.slice(1)}`; }, 700);
     for (const [id, v] of [['p', p], ['a', a], ['b', b]]) { $('#' + id).value = v; $(`#${id}-n`).textContent = id === 'p' ? `${m} %` : v.toFixed(2).replace('-', '−'); }
   }

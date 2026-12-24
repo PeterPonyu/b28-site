@@ -9,11 +9,11 @@ export const links = ['https://peterponyu.github.io/', repository, `${repository
 /** Old addresses and the section that has taken their place. */
 export const forwards = { 'results/': 'drawing', 'methods/': 'study', 'evidence/': 'calibrated', 'claims/': 'study' };
 
-/** Every number in the text. The study is not published, so none of them is a result; a new one has to be added here on purpose. */
+/** Every number in the text; a new one has to be added here. */
 export const numbers = [
   '0', '1', '80', '100', // the example that explains calibration
   '2026.10.02', '2026', '4.0', // version and licence of the archive
 ];
 
-/** Words that would announce a result or a submission. */
+/** Words that the page does not use. */
 export const words = /unpublished results|未发表|\bSOTA\b|AUROC|under review|submitted to|manuscript under|cite this manuscript|biorxiv|bibtex/i;
