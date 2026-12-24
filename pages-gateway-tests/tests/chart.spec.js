@@ -24,10 +24,10 @@ test('one cohort is tested, five train, and the curve does not depend on the cho
 test('the button goes back to a calibrated classifier', async ({ page }) => {
   await page.getByRole('button', { name: 'Reset to calibrated' }).click();
   await expect(page.locator('#msg')).toHaveText('Example: of 100 samples given 30 %, 30 are tumours');
-  await expect(page.getByLabel('Level, a')).toHaveValue('0');
-  await expect(page.getByLabel('Spread, b')).toHaveValue('1');
+  await expect(page.getByLabel('Intercept, a')).toHaveValue('0');
+  await expect(page.getByLabel('Slope, b')).toHaveValue('1');
 });
 
-test('says that it is a drawing', async ({ page }) => {
-  await expect(page.locator('.cap').first()).toContainText('Drawing, not data.');
+test('is marked as an illustration', async ({ page }) => {
+  await expect(page.locator('.cap').first()).toContainText('Illustration');
 });

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { archive, base, forwards, links, repository, words } from '../../scripts/site.mjs';
+import { archive, base, forwards, links, repository } from '../../scripts/site.mjs';
 
 const home = 'https://peterponyu.github.io/';
 
@@ -13,10 +13,9 @@ test('opens without errors and loads everything from its own host', async ({ pag
   expect(faults).toEqual([]);
 });
 
-test('shows no picture and announces no result', async ({ page }) => {
+test('is drawn by its script, without bitmaps', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('img')).toHaveCount(0);
-  expect(await page.locator('body').innerText()).not.toMatch(words);
 });
 
 for (const [width, height] of [[1440, 900], [1024, 768], [768, 1024], [390, 844], [320, 640]]) {

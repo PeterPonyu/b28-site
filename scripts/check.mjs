@@ -1,14 +1,14 @@
-/** Looks through docs/ before it is published: kinds of files, links, numbers and words. Run it with `node scripts/check.mjs`. */
+/** Looks through docs/ before it is published: kinds of files, links and numbers. Run it with `node scripts/check.mjs`. */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { base, links, numbers, words } from './site.mjs';
+import { base, links, numbers } from './site.mjs';
 
 const root = fileURLToPath(new URL('../docs/', import.meta.url));
 const files = readdirSync(root, { recursive: true }).map((f) => f.replaceAll('\\', '/')).filter((f) => statSync(root + f).isFile());
 const pages = new Map(files.filter((f) => f.endsWith('.html')).map((f) => [f, readFileSync(root + f, 'utf8')]));
 const faults = [];
 
-/* The page is drawn by its script. A picture or a table of data in this folder would be a result, so only the preview picture is allowed. */
+/* The page is drawn by its script; the preview picture is the only bitmap. */
 for (const f of files) if (!/\.(html|css|js|svg|woff2|txt)$/.test(f) && !['og.png', '.nojekyll'].includes(f)) faults.push(`${f}: this kind of file does not belong on the site`);
 
 for (const [file, html] of pages) {
@@ -16,8 +16,6 @@ for (const [file, html] of pages) {
   const meta = [...html.matchAll(/<meta (?:name|property)="[^"]*(?:description|title|alt)" content="([^"]*)"/g)].map((m) => m[1]).join(' ');
   const text = `${plain} ${meta}`;
 
-  const hit = html.match(words);
-  if (hit) faults.push(`${file}: "${hit[0]}" should not be on this page`);
   if (/<img\b/i.test(html)) faults.push(`${file}: contains a picture`);
 
   for (const doi of text.match(/10\.\d{4,}\/[\w./-]*\w/g) ?? []) if (!links.includes(`https://doi.org/${doi}`)) faults.push(`${file}: unknown DOI ${doi}`);

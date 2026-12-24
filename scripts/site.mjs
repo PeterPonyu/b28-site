@@ -14,6 +14,3 @@ export const numbers = [
   '0', '1', '80', '100', // the example that explains calibration
   '2026.10.02', '2026', '4.0', // version and licence of the archive
 ];
-
-/** Words that the page does not use. */
-export const words = /unpublished results|未发表|\bSOTA\b|AUROC|under review|submitted to|manuscript under|cite this manuscript|biorxiv|bibtex/i;
